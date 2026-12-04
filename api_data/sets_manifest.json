@@ -1,7 +1,14 @@
 [
   {
+    "id": "miscp",
+    "name": "Miscellaneous Promos",
+    "printedTotal": 1,
+    "total": 1,
+    "releaseDate": "1996/01/01"
+  },
+  {
     "id": "base1",
-    "name": "Base",
+    "name": "Base Set",
     "printedTotal": 102,
     "total": 102,
     "releaseDate": "1999/01/09"
@@ -91,7 +98,7 @@
     "releaseDate": "2002/02/28"
   },
   {
-    "id": "base6",
+    "id": "lc",
     "name": "Legendary Collection",
     "printedTotal": 110,
     "total": 110,
@@ -105,10 +112,17 @@
     "releaseDate": "2002/09/15"
   },
   {
+    "id": "bog",
+    "name": "Best of game",
+    "printedTotal": 9,
+    "total": 9,
+    "releaseDate": "2002/12/01"
+  },
+  {
     "id": "ecard2",
     "name": "Aquapolis",
     "printedTotal": 147,
-    "total": 182,
+    "total": 186,
     "releaseDate": "2003/01/15"
   },
   {
@@ -133,18 +147,18 @@
     "releaseDate": "2003/09/18"
   },
   {
-    "id": "ex3",
-    "name": "Dragon",
-    "printedTotal": 97,
-    "total": 100,
-    "releaseDate": "2003/11/24"
-  },
-  {
     "id": "np",
     "name": "Nintendo Black Star Promos",
     "printedTotal": 40,
     "total": 40,
     "releaseDate": "2003/10/01"
+  },
+  {
+    "id": "ex3",
+    "name": "Dragon",
+    "printedTotal": 97,
+    "total": 100,
+    "releaseDate": "2003/11/24"
   },
   {
     "id": "ex4",
@@ -159,6 +173,27 @@
     "printedTotal": 101,
     "total": 102,
     "releaseDate": "2004/06/01"
+  },
+  {
+    "id": "ex5.5",
+    "name": "Poké Card Creator Pack",
+    "printedTotal": 5,
+    "total": 5,
+    "releaseDate": "2004/07/01"
+  },
+  {
+    "id": "tk-ex-latia",
+    "name": "EX trainer Kit (Latias)",
+    "printedTotal": 10,
+    "total": 10,
+    "releaseDate": "2004/07/01"
+  },
+  {
+    "id": "tk-ex-latio",
+    "name": "EX trainer Kit (Latios)",
+    "printedTotal": 10,
+    "total": 10,
+    "releaseDate": "2004/07/01"
   },
   {
     "id": "ex6",
@@ -193,14 +228,7 @@
     "name": "Emerald",
     "printedTotal": 106,
     "total": 107,
-    "releaseDate": "2005/05/01"
-  },
-  {
-    "id": "ex10",
-    "name": "Unseen Forces",
-    "printedTotal": 115,
-    "total": 145,
-    "releaseDate": "2005/08/01"
+    "releaseDate": "2005/05/09"
   },
   {
     "id": "pop2",
@@ -208,6 +236,20 @@
     "printedTotal": 17,
     "total": 17,
     "releaseDate": "2005/08/01"
+  },
+  {
+    "id": "ex10",
+    "name": "Unseen Forces",
+    "printedTotal": 115,
+    "total": 117,
+    "releaseDate": "2005/08/22"
+  },
+  {
+    "id": "exu",
+    "name": "Unseen Forces Unown Collection",
+    "printedTotal": 28,
+    "total": 28,
+    "releaseDate": "2005/08/22"
   },
   {
     "id": "ex11",
@@ -221,7 +263,21 @@
     "name": "Legend Maker",
     "printedTotal": 92,
     "total": 93,
-    "releaseDate": "2006/02/01"
+    "releaseDate": "2006/02/13"
+  },
+  {
+    "id": "tk-ex-m",
+    "name": "EX trainer Kit 2 (Minun)",
+    "printedTotal": 12,
+    "total": 12,
+    "releaseDate": "2006/03/01"
+  },
+  {
+    "id": "tk-ex-p",
+    "name": "EX trainer Kit 2 (Plusle)",
+    "printedTotal": 12,
+    "total": 12,
+    "releaseDate": "2006/03/01"
   },
   {
     "id": "pop3",
@@ -235,14 +291,7 @@
     "name": "Holon Phantoms",
     "printedTotal": 110,
     "total": 111,
-    "releaseDate": "2006/05/01"
-  },
-  {
-    "id": "ex14",
-    "name": "Crystal Guardians",
-    "printedTotal": 100,
-    "total": 100,
-    "releaseDate": "2006/08/01"
+    "releaseDate": "2006/05/03"
   },
   {
     "id": "pop4",
@@ -252,11 +301,25 @@
     "releaseDate": "2006/08/01"
   },
   {
+    "id": "ex14",
+    "name": "Crystal Guardians",
+    "printedTotal": 100,
+    "total": 100,
+    "releaseDate": "2006/08/30"
+  },
+  {
     "id": "ex15",
     "name": "Dragon Frontiers",
     "printedTotal": 101,
     "total": 101,
-    "releaseDate": "2006/11/01"
+    "releaseDate": "2006/11/08"
+  },
+  {
+    "id": "ex16",
+    "name": "Power Keepers",
+    "printedTotal": 108,
+    "total": 108,
+    "releaseDate": "2007/02/17"
   },
   {
     "id": "pop5",
@@ -264,13 +327,6 @@
     "printedTotal": 17,
     "total": 17,
     "releaseDate": "2007/03/01"
-  },
-  {
-    "id": "ex16",
-    "name": "Power Keepers",
-    "printedTotal": 108,
-    "total": 108,
-    "releaseDate": "2007/02/02"
   },
   {
     "id": "dp1",
@@ -298,6 +354,20 @@
     "name": "POP Series 6",
     "printedTotal": 17,
     "total": 17,
+    "releaseDate": "2007/09/01"
+  },
+  {
+    "id": "tk-dp-l",
+    "name": "DP trainer Kit (Lucario)",
+    "printedTotal": 11,
+    "total": 11,
+    "releaseDate": "2007/09/01"
+  },
+  {
+    "id": "tk-dp-m",
+    "name": "DP trainer Kit (Manaphy)",
+    "printedTotal": 12,
+    "total": 12,
     "releaseDate": "2007/09/01"
   },
   {
@@ -386,42 +456,56 @@
   },
   {
     "id": "ru1",
-    "name": "Pok\u00e9mon Rumble",
+    "name": "Pokémon Rumble",
     "printedTotal": 16,
     "total": 16,
     "releaseDate": "2009/12/02"
   },
   {
     "id": "hgss1",
-    "name": "HeartGold & SoulSilver",
+    "name": "HeartGold SoulSilver",
     "printedTotal": 123,
     "total": 124,
     "releaseDate": "2010/02/10"
   },
   {
-    "id": "hsp",
+    "id": "hgssp",
     "name": "HGSS Black Star Promos",
     "printedTotal": 25,
     "total": 25,
-    "releaseDate": "2010/02/10"
+    "releaseDate": "2010/02/11"
+  },
+  {
+    "id": "tk-hs-g",
+    "name": "HS trainer Kit (Gyarados)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2010/05/01"
+  },
+  {
+    "id": "tk-hs-r",
+    "name": "HS trainer Kit (Raichu)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2010/05/01"
   },
   {
     "id": "hgss2",
-    "name": "HS\u2014Unleashed",
+    "name": "Unleashed",
     "printedTotal": 95,
     "total": 96,
     "releaseDate": "2010/05/12"
   },
   {
     "id": "hgss3",
-    "name": "HS\u2014Undaunted",
+    "name": "Undaunted",
     "printedTotal": 90,
     "total": 91,
     "releaseDate": "2010/08/18"
   },
   {
     "id": "hgss4",
-    "name": "HS\u2014Triumphant",
+    "name": "Triumphant",
     "printedTotal": 102,
     "total": 103,
     "releaseDate": "2010/11/03"
@@ -434,13 +518,6 @@
     "releaseDate": "2011/02/09"
   },
   {
-    "id": "bwp",
-    "name": "BW Black Star Promos",
-    "printedTotal": 101,
-    "total": 101,
-    "releaseDate": "2011/03/01"
-  },
-  {
     "id": "bw1",
     "name": "Black & White",
     "printedTotal": 114,
@@ -448,7 +525,14 @@
     "releaseDate": "2011/04/25"
   },
   {
-    "id": "mcd11",
+    "id": "bwp",
+    "name": "BW Black Star Promos",
+    "printedTotal": 101,
+    "total": 101,
+    "releaseDate": "2011/04/26"
+  },
+  {
+    "id": "2011bw",
     "name": "McDonald's Collection 2011",
     "printedTotal": 12,
     "total": 12,
@@ -460,6 +544,20 @@
     "printedTotal": 98,
     "total": 98,
     "releaseDate": "2011/08/31"
+  },
+  {
+    "id": "tk-bw-e",
+    "name": "BW trainer Kit (Excadrill)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2011/09/01"
+  },
+  {
+    "id": "tk-bw-z",
+    "name": "BW trainer Kit (Zoroark)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2011/09/01"
   },
   {
     "id": "bw3",
@@ -483,7 +581,7 @@
     "releaseDate": "2012/05/09"
   },
   {
-    "id": "mcd12",
+    "id": "2012bw",
     "name": "McDonald's Collection 2012",
     "printedTotal": 12,
     "total": 12,
@@ -560,6 +658,27 @@
     "releaseDate": "2014/02/05"
   },
   {
+    "id": "xya",
+    "name": "Yellow A Alternate",
+    "printedTotal": 6,
+    "total": 6,
+    "releaseDate": "2014/02/05"
+  },
+  {
+    "id": "tk-xy-n",
+    "name": "XY trainer Kit (Noivern)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2014/03/12"
+  },
+  {
+    "id": "tk-xy-sy",
+    "name": "XY trainer Kit (Sylveon)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2014/03/12"
+  },
+  {
     "id": "xy2",
     "name": "Flashfire",
     "printedTotal": 106,
@@ -567,11 +686,32 @@
     "releaseDate": "2014/05/07"
   },
   {
+    "id": "2014xy",
+    "name": "McDonald's Collection 2014",
+    "printedTotal": 12,
+    "total": 12,
+    "releaseDate": "2014/05/23"
+  },
+  {
     "id": "xy3",
     "name": "Furious Fists",
     "printedTotal": 111,
     "total": 114,
     "releaseDate": "2014/08/13"
+  },
+  {
+    "id": "tk-xy-b",
+    "name": "XY trainer Kit (Bisharp)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2014/11/01"
+  },
+  {
+    "id": "tk-xy-w",
+    "name": "XY trainer Kit (Wigglytuff)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2014/11/01"
   },
   {
     "id": "xy4",
@@ -595,6 +735,20 @@
     "releaseDate": "2015/03/25"
   },
   {
+    "id": "tk-xy-latia",
+    "name": "XY trainer Kit (Latias)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2015/04/29"
+  },
+  {
+    "id": "tk-xy-latio",
+    "name": "XY trainer Kit (Latios)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2015/04/29"
+  },
+  {
     "id": "xy6",
     "name": "Roaring Skies",
     "printedTotal": 108,
@@ -605,7 +759,7 @@
     "id": "xy7",
     "name": "Ancient Origins",
     "printedTotal": 98,
-    "total": 100,
+    "total": 101,
     "releaseDate": "2015/08/12"
   },
   {
@@ -614,6 +768,13 @@
     "printedTotal": 162,
     "total": 165,
     "releaseDate": "2015/11/04"
+  },
+  {
+    "id": "2015xy",
+    "name": "McDonald's Collection 2015",
+    "printedTotal": 12,
+    "total": 12,
+    "releaseDate": "2015/11/27"
   },
   {
     "id": "xy9",
@@ -630,6 +791,20 @@
     "releaseDate": "2016/02/22"
   },
   {
+    "id": "tk-xy-p",
+    "name": "XY trainer Kit (Pikachu Libre)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2016/04/27"
+  },
+  {
+    "id": "tk-xy-su",
+    "name": "XY trainer Kit (Suicune)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2016/04/27"
+  },
+  {
     "id": "xy10",
     "name": "Fates Collide",
     "printedTotal": 124,
@@ -644,11 +819,11 @@
     "releaseDate": "2016/08/03"
   },
   {
-    "id": "mcd16",
+    "id": "2016xy",
     "name": "McDonald's Collection 2016",
     "printedTotal": 12,
     "total": 12,
-    "releaseDate": "2016/08/19"
+    "releaseDate": "2016/08/20"
   },
   {
     "id": "xy12",
@@ -661,105 +836,133 @@
     "id": "sm1",
     "name": "Sun & Moon",
     "printedTotal": 149,
-    "total": 173,
+    "total": 172,
     "releaseDate": "2017/02/03"
   },
   {
     "id": "smp",
     "name": "SM Black Star Promos",
     "printedTotal": 248,
-    "total": 250,
+    "total": 248,
     "releaseDate": "2017/02/03"
+  },
+  {
+    "id": "tk-sm-l",
+    "name": "SM trainer Kit (Lycanroc)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2017/04/21"
+  },
+  {
+    "id": "tk-sm-r",
+    "name": "SM trainer Kit (Alolan Raichu)",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2017/04/21"
   },
   {
     "id": "sm2",
     "name": "Guardians Rising",
     "printedTotal": 145,
-    "total": 180,
+    "total": 169,
     "releaseDate": "2017/05/05"
+  },
+  {
+    "id": "2017sm",
+    "name": "McDonald's Collection 2017",
+    "printedTotal": 12,
+    "total": 12,
+    "releaseDate": "2017/08/03"
   },
   {
     "id": "sm3",
     "name": "Burning Shadows",
     "printedTotal": 147,
-    "total": 177,
-    "releaseDate": "2017/08/05"
+    "total": 169,
+    "releaseDate": "2017/08/04"
   },
   {
-    "id": "sm35",
+    "id": "sm3.5",
     "name": "Shining Legends",
     "printedTotal": 73,
-    "total": 81,
+    "total": 78,
     "releaseDate": "2017/10/06"
   },
   {
     "id": "sm4",
     "name": "Crimson Invasion",
     "printedTotal": 111,
-    "total": 126,
+    "total": 125,
     "releaseDate": "2017/11/03"
   },
   {
     "id": "sm5",
     "name": "Ultra Prism",
     "printedTotal": 156,
-    "total": 178,
+    "total": 173,
     "releaseDate": "2018/02/02"
   },
   {
     "id": "sm6",
     "name": "Forbidden Light",
     "printedTotal": 131,
-    "total": 150,
+    "total": 146,
     "releaseDate": "2018/05/04"
   },
   {
     "id": "sm7",
     "name": "Celestial Storm",
     "printedTotal": 168,
-    "total": 187,
+    "total": 183,
     "releaseDate": "2018/08/03"
   },
   {
-    "id": "sm75",
+    "id": "sm7.5",
     "name": "Dragon Majesty",
     "printedTotal": 70,
-    "total": 80,
+    "total": 78,
     "releaseDate": "2018/09/07"
+  },
+  {
+    "id": "2018sm",
+    "name": "McDonald's Collection 2018",
+    "printedTotal": 12,
+    "total": 12,
+    "releaseDate": "2018/10/19"
   },
   {
     "id": "sm8",
     "name": "Lost Thunder",
     "printedTotal": 214,
-    "total": 240,
+    "total": 236,
     "releaseDate": "2018/11/02"
   },
   {
     "id": "sm9",
     "name": "Team Up",
     "printedTotal": 181,
-    "total": 198,
-    "releaseDate": "2019/02/01"
+    "total": 196,
+    "releaseDate": "2019/01/31"
   },
   {
     "id": "det1",
     "name": "Detective Pikachu",
     "printedTotal": 18,
     "total": 18,
-    "releaseDate": "2019/04/05"
+    "releaseDate": "2019/03/29"
   },
   {
     "id": "sm10",
     "name": "Unbroken Bonds",
     "printedTotal": 214,
-    "total": 234,
+    "total": 235,
     "releaseDate": "2019/05/03"
   },
   {
     "id": "sm11",
     "name": "Unified Minds",
     "printedTotal": 236,
-    "total": 260,
+    "total": 258,
     "releaseDate": "2019/08/02"
   },
   {
@@ -777,7 +980,7 @@
     "releaseDate": "2019/08/23"
   },
   {
-    "id": "mcd19",
+    "id": "2019sm",
     "name": "McDonald's Collection 2019",
     "printedTotal": 12,
     "total": 12,
@@ -787,14 +990,14 @@
     "id": "sm12",
     "name": "Cosmic Eclipse",
     "printedTotal": 236,
-    "total": 272,
+    "total": 271,
     "releaseDate": "2019/11/01"
   },
   {
     "id": "swshp",
     "name": "SWSH Black Star Promos",
     "printedTotal": 307,
-    "total": 304,
+    "total": 307,
     "releaseDate": "2019/11/15"
   },
   {
@@ -819,7 +1022,14 @@
     "releaseDate": "2020/08/14"
   },
   {
-    "id": "swsh35",
+    "id": "fut2020",
+    "name": "Pokémon Futsal 2020",
+    "printedTotal": 5,
+    "total": 5,
+    "releaseDate": "2020/09/11"
+  },
+  {
+    "id": "swsh3.5",
     "name": "Champion's Path",
     "printedTotal": 73,
     "total": 80,
@@ -833,14 +1043,21 @@
     "releaseDate": "2020/11/13"
   },
   {
-    "id": "swsh45",
+    "id": "2021swsh",
+    "name": "McDonald's Collection 2021",
+    "printedTotal": 25,
+    "total": 25,
+    "releaseDate": "2021/02/09"
+  },
+  {
+    "id": "swsh4.5",
     "name": "Shining Fates",
     "printedTotal": 72,
     "total": 73,
     "releaseDate": "2021/02/19"
   },
   {
-    "id": "swsh45sv",
+    "id": "swsh4.5sv",
     "name": "Shining Fates Shiny Vault",
     "printedTotal": 122,
     "total": 122,
@@ -875,53 +1092,11 @@
     "releaseDate": "2021/10/08"
   },
   {
-    "id": "cel25c",
-    "name": "Celebrations: Classic Collection",
+    "id": "cel25cc",
+    "name": "Celebrations Classic Collection",
     "printedTotal": 25,
     "total": 25,
     "releaseDate": "2021/10/08"
-  },
-  {
-    "id": "mcd14",
-    "name": "McDonald's Collection 2014",
-    "printedTotal": 12,
-    "total": 12,
-    "releaseDate": "2014/05/23"
-  },
-  {
-    "id": "mcd15",
-    "name": "McDonald's Collection 2015",
-    "printedTotal": 12,
-    "total": 12,
-    "releaseDate": "2015/11/27"
-  },
-  {
-    "id": "mcd18",
-    "name": "McDonald's Collection 2018",
-    "printedTotal": 12,
-    "total": 12,
-    "releaseDate": "2018/10/16"
-  },
-  {
-    "id": "mcd17",
-    "name": "McDonald's Collection 2017",
-    "printedTotal": 12,
-    "total": 12,
-    "releaseDate": "2017/11/07"
-  },
-  {
-    "id": "mcd21",
-    "name": "McDonald's Collection 2021",
-    "printedTotal": 25,
-    "total": 25,
-    "releaseDate": "2021/02/09"
-  },
-  {
-    "id": "bp",
-    "name": "Best of Game",
-    "printedTotal": 9,
-    "total": 9,
-    "releaseDate": "2002/12/01"
   },
   {
     "id": "swsh8",
@@ -929,41 +1104,6 @@
     "printedTotal": 264,
     "total": 284,
     "releaseDate": "2021/11/12"
-  },
-  {
-    "id": "fut20",
-    "name": "Pok\u00e9mon Futsal Collection",
-    "printedTotal": 5,
-    "total": 5,
-    "releaseDate": "2020/09/11"
-  },
-  {
-    "id": "tk1a",
-    "name": "EX Trainer Kit Latias",
-    "printedTotal": 10,
-    "total": 10,
-    "releaseDate": "2004/06/01"
-  },
-  {
-    "id": "tk1b",
-    "name": "EX Trainer Kit Latios",
-    "printedTotal": 10,
-    "total": 10,
-    "releaseDate": "2004/06/01"
-  },
-  {
-    "id": "tk2a",
-    "name": "EX Trainer Kit 2 Plusle",
-    "printedTotal": 12,
-    "total": 12,
-    "releaseDate": "2006/03/01"
-  },
-  {
-    "id": "tk2b",
-    "name": "EX Trainer Kit 2 Minun",
-    "printedTotal": 12,
-    "total": 12,
-    "releaseDate": "2006/03/01"
   },
   {
     "id": "swsh9",
@@ -994,11 +1134,18 @@
     "releaseDate": "2022/05/27"
   },
   {
-    "id": "pgo",
-    "name": "Pok\u00e9mon GO",
+    "id": "swsh10.5",
+    "name": "Pokémon GO",
     "printedTotal": 78,
     "total": 88,
     "releaseDate": "2022/07/01"
+  },
+  {
+    "id": "2022swsh",
+    "name": "McDonald's Collection 2022",
+    "printedTotal": 15,
+    "total": 15,
+    "releaseDate": "2022/08/03"
   },
   {
     "id": "swsh11",
@@ -1029,126 +1176,140 @@
     "releaseDate": "2022/11/11"
   },
   {
-    "id": "mcd22",
-    "name": "McDonald's Collection 2022",
-    "printedTotal": 15,
-    "total": 15,
-    "releaseDate": "2022/08/03"
-  },
-  {
-    "id": "swsh12pt5",
+    "id": "swsh12.5",
     "name": "Crown Zenith",
     "printedTotal": 159,
     "total": 160,
     "releaseDate": "2023/01/20"
   },
   {
-    "id": "swsh12pt5gg",
+    "id": "swsh12.5gg",
     "name": "Crown Zenith Galarian Gallery",
     "printedTotal": 70,
     "total": 70,
     "releaseDate": "2023/01/20"
   },
   {
-    "id": "sv1",
+    "id": "sv01",
     "name": "Scarlet & Violet",
     "printedTotal": 198,
     "total": 258,
     "releaseDate": "2023/03/31"
   },
   {
-    "id": "svp",
-    "name": "Scarlet & Violet Black Star Promos",
-    "printedTotal": 215,
-    "total": 196,
-    "releaseDate": "2023/01/01"
+    "id": "sve",
+    "name": "Scarlet & Violet Energy",
+    "printedTotal": 24,
+    "total": 24,
+    "releaseDate": "2023/03/31"
   },
   {
-    "id": "sv2",
+    "id": "svp",
+    "name": "SVP Black Star Promos",
+    "printedTotal": 225,
+    "total": 226,
+    "releaseDate": "2023/03/31"
+  },
+  {
+    "id": "sv02",
     "name": "Paldea Evolved",
     "printedTotal": 193,
     "total": 279,
     "releaseDate": "2023/06/09"
   },
   {
-    "id": "sve",
-    "name": "Scarlet & Violet Energies",
-    "printedTotal": 8,
-    "total": 8,
-    "releaseDate": "2023/03/31"
+    "id": "2023sv",
+    "name": "McDonald's Collection 2023",
+    "printedTotal": 15,
+    "total": 15,
+    "releaseDate": "2023/08/01"
   },
   {
-    "id": "sv3",
+    "id": "sv03",
     "name": "Obsidian Flames",
     "printedTotal": 197,
     "total": 230,
     "releaseDate": "2023/08/11"
   },
   {
-    "id": "sv3pt5",
+    "id": "sv03.5",
     "name": "151",
     "printedTotal": 165,
     "total": 207,
     "releaseDate": "2023/09/22"
   },
   {
-    "id": "sv4",
+    "id": "mfb",
+    "name": "My First Battle",
+    "printedTotal": 48,
+    "total": 48,
+    "releaseDate": "2023/09/29"
+  },
+  {
+    "id": "sv04",
     "name": "Paradox Rift",
     "printedTotal": 182,
     "total": 266,
     "releaseDate": "2023/11/03"
   },
   {
-    "id": "sv4pt5",
+    "id": "sv04.5",
     "name": "Paldean Fates",
     "printedTotal": 91,
     "total": 245,
     "releaseDate": "2024/01/26"
   },
   {
-    "id": "sv5",
+    "id": "sv05",
     "name": "Temporal Forces",
     "printedTotal": 162,
     "total": 218,
     "releaseDate": "2024/03/22"
   },
   {
-    "id": "sv6",
+    "id": "sv06",
     "name": "Twilight Masquerade",
     "printedTotal": 167,
     "total": 226,
     "releaseDate": "2024/05/24"
   },
   {
-    "id": "sv6pt5",
+    "id": "sv06.5",
     "name": "Shrouded Fable",
     "printedTotal": 64,
     "total": 99,
     "releaseDate": "2024/08/02"
   },
   {
-    "id": "sv7",
+    "id": "sv07",
     "name": "Stellar Crown",
     "printedTotal": 142,
     "total": 175,
     "releaseDate": "2024/09/13"
   },
   {
-    "id": "sv8",
+    "id": "sv08",
     "name": "Surging Sparks",
     "printedTotal": 191,
     "total": 252,
     "releaseDate": "2024/11/08"
   },
   {
-    "id": "sv8pt5",
+    "id": "2024sv",
+    "name": "McDonald's Collection 2024",
+    "printedTotal": 15,
+    "total": 15,
+    "releaseDate": "2024/12/04"
+  },
+  {
+    "id": "sv08.5",
     "name": "Prismatic Evolutions",
     "printedTotal": 131,
     "total": 180,
     "releaseDate": "2025/01/17"
   },
   {
-    "id": "sv9",
+    "id": "sv09",
     "name": "Journey Together",
     "printedTotal": 159,
     "total": 190,
@@ -1162,59 +1323,94 @@
     "releaseDate": "2025/05/30"
   },
   {
-    "id": "zsv10pt5",
+    "id": "sv10.5b",
     "name": "Black Bolt",
     "printedTotal": 86,
     "total": 172,
-    "releaseDate": "2025/07/18"
+    "releaseDate": "2025/07/17"
   },
   {
-    "id": "rsv10pt5",
+    "id": "sv10.5w",
     "name": "White Flare",
     "printedTotal": 86,
     "total": 173,
-    "releaseDate": "2025/07/18"
+    "releaseDate": "2025/07/17"
   },
   {
-    "id": "me1",
+    "id": "mee",
+    "name": "Mega Evolution Energy",
+    "printedTotal": 16,
+    "total": 16,
+    "releaseDate": "2025/09/25"
+  },
+  {
+    "id": "me01",
     "name": "Mega Evolution",
     "printedTotal": 132,
     "total": 188,
     "releaseDate": "2025/09/26"
   },
   {
-    "id": "me2",
+    "id": "mep",
+    "name": "MEP Black Star Promos",
+    "printedTotal": 0,
+    "total": 119,
+    "releaseDate": "2025/09/26"
+  },
+  {
+    "id": "me02",
     "name": "Phantasmal Flames",
     "printedTotal": 94,
     "total": 130,
     "releaseDate": "2025/11/14"
   },
   {
-    "id": "me2pt5",
+    "id": "me02.5",
     "name": "Ascended Heroes",
     "printedTotal": 217,
     "total": 295,
     "releaseDate": "2026/01/30"
   },
   {
-    "id": "me3",
+    "id": "me03",
     "name": "Perfect Order",
     "printedTotal": 88,
     "total": 124,
     "releaseDate": "2026/03/27"
   },
   {
-    "id": "me4",
+    "id": "me04",
     "name": "Chaos Rising",
     "printedTotal": 86,
     "total": 122,
     "releaseDate": "2026/05/22"
   },
   {
-    "id": "me5",
+    "id": "me05",
     "name": "Pitch Black",
     "printedTotal": 84,
     "total": 120,
     "releaseDate": "2026/07/17"
+  },
+  {
+    "id": "30th",
+    "name": "30th Celebration",
+    "printedTotal": 128,
+    "total": 161,
+    "releaseDate": "2026/09/16"
+  },
+  {
+    "id": "30th-c",
+    "name": "30th Classic Collection",
+    "printedTotal": 30,
+    "total": 30,
+    "releaseDate": "2026/09/16"
+  },
+  {
+    "id": "me06",
+    "name": "Delta Reign",
+    "printedTotal": 103,
+    "total": 141,
+    "releaseDate": "2026/11/06"
   }
 ]
