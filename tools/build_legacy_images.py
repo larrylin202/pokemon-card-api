@@ -52,18 +52,38 @@ def main():
         if not missing:
             continue
 
-        old_by_number = {}
+        old_by_number, old_by_name = {}, {}
         for old_set in old_sets_by_new.get(new_set, []):
             for old in git_json(f"api_data/sets/{old_set}.json") or []:
                 images = old.get("images") or {}
                 if images.get("small"):
-                    old_by_number.setdefault(norm_number(old["number"]), (old.get("name", ""), [images["small"], images.get("large") or images["small"]]))
+                    urls = [images["small"], images.get("large") or images["small"]]
+                    old_by_number.setdefault(norm_number(old["number"]), (old.get("name", ""), urls))
+                    old_by_name.setdefault(norm_name(old.get("name", "")), []).append((norm_number(old["number"]), urls))
 
+        leftovers = []
         for card in missing:
             match = old_by_number.get(norm_number(card["number"]))
             # Same number AND same name, so a renumbered set can never get the wrong picture
             if match and norm_name(match[0]) == norm_name(card["name"]):
                 legacy[card["id"]] = match[1]
+            else:
+                leftovers.append(card)
+
+        # Name-only fallback for sets numbered differently by the two sources
+        # (e.g. Celebrations Classic Collection: old "15_A1", TCGdex "CC003"). Used only
+        # when the name is unique on both sides AND the old card's number doesn't exist
+        # in the new set: if it does, the old card is a different printing TCGdex already
+        # lists (e.g. two Feraligatr promos), not a renumbering of this one.
+        new_numbers = {norm_number(c["number"]) for c in cards}
+        leftover_names = {}
+        for card in leftovers:
+            leftover_names.setdefault(norm_name(card["name"]), []).append(card)
+        for card in leftovers:
+            key = norm_name(card["name"])
+            candidates = old_by_name.get(key, [])
+            if len(candidates) == 1 and len(leftover_names[key]) == 1 and candidates[0][0] not in new_numbers:
+                legacy[card["id"]] = candidates[0][1]
             else:
                 unmatched += 1
 

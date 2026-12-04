@@ -247,6 +247,71 @@ def apply_legacy_images(manifest):
         print(f"Filled {filled} missing image(s) from legacy pokemontcg.io URLs.")
 
 
+TCGPLAYER_CDN = "https://tcgplayer-cdn.tcgplayer.com/product"
+
+
+def _image_exists(url):
+    for attempt in range(3):
+        try:
+            res = _session.head(url, timeout=15, allow_redirects=True)
+            if res.status_code == 200:
+                return True
+            if res.status_code not in (429, 500, 502, 503, 504):
+                return False
+        except requests.exceptions.RequestException:
+            pass
+        time.sleep(1 + attempt)
+    return False
+
+
+def _tcgplayer_images(card_id):
+    """TCGplayer product photo for a card, via the productId TCGdex lists in its prices."""
+    detail = get_json(f"{BASE_URL}/cards/{card_id}") or {}
+    tcg = (detail.get("pricing") or {}).get("tcgplayer") or {}
+    product_ids = []
+    for value in tcg.values():
+        if isinstance(value, dict) and value.get("productId") and value["productId"] not in product_ids:
+            product_ids.append(value["productId"])
+    for pid in product_ids:
+        # Most products have a 400px card-shaped photo; some old ones only have 200px.
+        for small in (f"{TCGPLAYER_CDN}/{pid}_400w.jpg", f"{TCGPLAYER_CDN}/{pid}_200w.jpg"):
+            if _image_exists(small):
+                return {"small": small, "large": f"{TCGPLAYER_CDN}/{pid}_in_1000x1000.jpg"}
+    return None
+
+
+def fill_tcgplayer_images(set_ids):
+    """Last resort for cards with no TCGdex or legacy image: TCGplayer's product photo.
+
+    Runs after apply_legacy_images, so the old pokemontcg.io image is preferred.
+    TCGplayer blocks some products (403); those cards stay without an image.
+    """
+    targets = []
+    for set_id in set_ids:
+        cards = load_json(f"{SETS_DIR}/{set_id}.json", None) or []
+        targets += [(set_id, c["id"]) for c in cards if not c["images"]["small"]]
+    if not targets:
+        return
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        found = dict(zip(targets, pool.map(lambda t: _tcgplayer_images(t[1]), targets)))
+
+    filled = 0
+    for set_id in {s for s, _ in targets}:
+        path = f"{SETS_DIR}/{set_id}.json"
+        cards = load_json(path, [])
+        changed = False
+        for c in cards:
+            images = found.get((set_id, c["id"]))
+            if images and not c["images"]["small"]:
+                c["images"] = images
+                changed = True
+                filled += 1
+        if changed:
+            write_json(path, cards)
+    print(f"TCGplayer images: filled {filled} of {len(targets)} card(s) still missing one.")
+
+
 def write_search_index(manifest):
     index = []
     for s in manifest:
@@ -340,6 +405,7 @@ def run(set_ids, raw_sets, tracker, manifest, max_age_hours):
             failures.append(set_id)
     remove_stale_files(manifest)
     apply_legacy_images(manifest)
+    fill_tcgplayer_images(set_ids)
     write_search_index(manifest)
     print(f"Done. {len(failures)} set(s) failed: {failures}" if failures else "Done.")
     return failures
