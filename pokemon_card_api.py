@@ -1,236 +1,327 @@
-import os
-import sys
+"""Builds the static card API (api_data/) from TCGdex (https://tcgdex.dev).
+
+Output files keep the shape the iOS app already decodes:
+  sets_manifest.json        [{id, name, printedTotal, total, releaseDate "YYYY/MM/DD"}]
+  sets/{setId}.json         [{id, name, number, images{small, large}, availableVariants}]
+  prices/{setId}_prices.json {number: {variantKey: marketPriceUSD}}
+  search_index.json         [{i: cardId, n: name, u: number, s: setId, m: smallImage}]
+  id_migration.json         {oldPokemontcgSetId: tcgdexSetId}  (built once)
+
+Usage:
+  python pokemon_card_api.py            # full catalog; skips sets synced in the last 25 days
+  python pokemon_card_api.py --force    # full catalog, ignore the tracker
+"""
+
 import json
+import os
+import re
+import sys
 import time
-import requests
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-# 1. Configuration
-API_KEY = os.getenv("POKEMON_TCG_API_KEY", "")
-BASE_URL = "https://api.pokemontcg.io/v2"
+import requests
+
+BASE_URL = "https://api.tcgdex.net/v2/en"
 OUTPUT_DIR = "api_data"
-TRACKER_FILE = f"{OUTPUT_DIR}/sync_tracker.json"
-CACHE_EXPIRY_HOURS = 24 * 30  # 30-day monthly cadence (720 hours)
+SETS_DIR = f"{OUTPUT_DIR}/sets"
+PRICES_DIR = f"{OUTPUT_DIR}/prices"
+MANIFEST_FILE = f"{OUTPUT_DIR}/sets_manifest.json"
+TRACKER_FILE = f"{OUTPUT_DIR}/sync_tracker_tcgdex.json"
+LEGACY_TRACKER_FILE = f"{OUTPUT_DIR}/sync_tracker.json"  # pokemontcg.io era
+INDEX_FILE = f"{OUTPUT_DIR}/search_index.json"
+MIGRATION_FILE = f"{OUTPUT_DIR}/id_migration.json"
 
-HEADERS = {
-    "User-Agent": "PokemonCardScanner/1.0",
-    "Accept": "application/json"
+# Pokémon TCG Pocket is a digital-only game; this API covers physical cards.
+EXCLUDED_SERIES = {"tcgp"}
+
+FULL_SYNC_MAX_AGE_HOURS = 24 * 25
+WORKERS = 8
+
+HEADERS = {"User-Agent": "PokemonCardScanner/1.0", "Accept": "application/json"}
+
+# TCGdex variant flags -> variant keys the app understands
+VARIANT_KEYS = {
+    "normal": "normal",
+    "holo": "holofoil",
+    "reverse": "reverseHolofoil",
+    "firstEdition": "1stEditionHolofoil",
 }
-if API_KEY:
-    HEADERS["X-Api-Key"] = API_KEY
+VARIANT_ORDER = ["normal", "holofoil", "reverseHolofoil", "1stEditionHolofoil"]
 
-os.makedirs(f"{OUTPUT_DIR}/sets", exist_ok=True)
-os.makedirs(f"{OUTPUT_DIR}/prices", exist_ok=True)
+# TCGplayer price keys from TCGdex ("reverse-holofoil") -> app variant keys
+def price_key(raw):
+    k = raw.replace("-", "").replace("_", "").lower()
+    return {
+        "normal": "normal",
+        "holofoil": "holofoil",
+        "reverseholofoil": "reverseHolofoil",
+        "1steditionholofoil": "1stEditionHolofoil",
+        "1stedition": "1stEditionHolofoil",
+    }.get(k)
 
-# Helper: Load and Save Sync Timestamps
-def load_sync_tracker():
-    if os.path.exists(TRACKER_FILE):
+
+_session = requests.Session()
+_session.headers.update(HEADERS)
+
+
+def get_json(url, attempts=8):
+    """GET with retry/backoff. Returns parsed JSON or None; never raises."""
+    backoff = 1.0
+    for attempt in range(1, attempts + 1):
         try:
-            with open(TRACKER_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            return {}
-    return {}
+            res = _session.get(url, timeout=20)
+            if res.status_code == 200:
+                return res.json()
+            if res.status_code == 404:
+                return None
+            if res.status_code not in (429, 500, 502, 503, 504):
+                print(f"HTTP {res.status_code} for {url}")
+                return None
+        except (requests.exceptions.RequestException, ValueError) as e:
+            if attempt == attempts:
+                print(f"Giving up on {url}: {type(e).__name__}")
+        time.sleep(backoff)
+        backoff = min(backoff * 1.7, 30)
+    return None
 
-def save_sync_tracker(tracker):
-    with open(TRACKER_FILE, "w", encoding="utf-8") as f:
-        json.dump(tracker, f, indent=2)
 
-def is_set_stale(set_id, tracker, force=False):
-    if force:
-        return True
+# ---------- tracker / io helpers ----------
 
-    price_file = f"{OUTPUT_DIR}/prices/{set_id}_prices.json"
-    set_file = f"{OUTPUT_DIR}/sets/{set_id}.json"
-
-    # If the output files don't exist, it's stale
-    if not (os.path.exists(price_file) and os.path.exists(set_file)):
-        return True
-
-    last_synced_str = tracker.get(set_id)
-    if not last_synced_str:
-        return True
-
+def load_json(path, default):
     try:
-        last_synced = datetime.fromisoformat(last_synced_str)
-        elapsed_seconds = (datetime.now(timezone.utc) - last_synced).total_seconds()
-        return elapsed_seconds > (CACHE_EXPIRY_HOURS * 3600)
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
     except Exception:
-        return True
+        return default
 
-# 2. Fetch All Sets Metadata (Resilient to 500 errors)
-def fetch_all_sets():
-    print("Fetching all set metadata...")
-    manifest_path = f"{OUTPUT_DIR}/sets_manifest.json"
-    sets = []
-    
-    max_attempts = 5
-    backoff = 2.0
 
-    for attempt in range(1, max_attempts + 1):
-        try:
-            response = requests.get(
-                f"{BASE_URL}/sets?pageSize=250", 
-                headers=HEADERS, 
-                timeout=20
-            )
-            
-            if response.status_code == 200:
-                sets = response.json().get("data", [])
-                break
-            elif response.status_code in [429, 500, 502, 503, 504]:
-                print(f"Set metadata fetch busy ({response.status_code}). Retrying in {backoff}s (Attempt {attempt}/{max_attempts})...")
-                time.sleep(backoff)
-                backoff *= 1.5
-            else:
-                print(f"Unexpected HTTP {response.status_code} on sets endpoint.")
-                break
-        except requests.exceptions.RequestException as e:
-            print(f"Network error fetching sets ({type(e).__name__}). Retrying in {backoff}s...")
-            time.sleep(backoff)
-            backoff *= 1.5
+def write_json(path, data, pretty=False):
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        if pretty:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        else:
+            json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    os.replace(tmp, path)
 
-    if sets:
-        manifest = [
-            {
-                "id": s["id"],
-                "name": s["name"],
-                "printedTotal": s["printedTotal"],
-                "total": s["total"],
-                "releaseDate": s.get("releaseDate", "")
-            }
-            for s in sets
-        ]
-        with open(manifest_path, "w", encoding="utf-8") as f:
-            json.dump(manifest, f, indent=2)
-        
-        print(f"Successfully saved {len(manifest)} sets to manifest.")
-        return [s["id"] for s in sets]
 
-    print("Warning: Failed to fetch fresh sets metadata. Attempting fallback to existing manifest...")
-    if os.path.exists(manifest_path):
-        try:
-            with open(manifest_path, "r", encoding="utf-8") as f:
-                cached_manifest = json.load(f)
-            cached_ids = [s["id"] for s in cached_manifest if "id" in s]
-            print(f"Loaded {len(cached_ids)} set IDs from existing local manifest.")
-            return cached_ids
-        except Exception as e:
-            print(f"Failed to parse cached manifest: {e}")
+def is_fresh(set_id, tracker, max_age_hours):
+    if not (os.path.exists(f"{SETS_DIR}/{set_id}.json") and os.path.exists(f"{PRICES_DIR}/{set_id}_prices.json")):
+        return False
+    try:
+        last = datetime.fromisoformat(tracker[set_id])
+        return (datetime.now(timezone.utc) - last).total_seconds() < max_age_hours * 3600
+    except Exception:
+        return False
 
-    print("No local manifest available. Falling back to default active sets.")
-    return ["sv1", "sv2", "sv3", "sv3pt5", "sv4", "sv4pt5", "sv5", "sv6", "sv6pt5", "sv7", "sv8", "sv8pt5"]
 
-# 3. Fetch Cards & Prices for a Specific Set
-def fetch_set_data(set_id, tracker, force=False):
-    if not is_set_stale(set_id, tracker, force=force):
-        print(f"Skipping {set_id}: Updated within the last {CACHE_EXPIRY_HOURS // 24} days.")
-        return
+# ---------- sets ----------
 
-    print(f"Processing set: {set_id}...")
-    cards = []
-    page = 1
-    page_size = 100
+def fetch_set_details():
+    """Returns [{id, name, printedTotal, total, releaseDate}] for every set, oldest first."""
+    print("Fetching set list from TCGdex...")
+    summaries = get_json(f"{BASE_URL}/sets")
+    if not summaries:
+        raise RuntimeError("Could not fetch the TCGdex set list")
 
-    session = requests.Session()
-    session.headers.update(HEADERS)
+    def detail(summary):
+        return get_json(f"{BASE_URL}/sets/{summary['id']}")
 
-    while True:
-        url = f"{BASE_URL}/cards?q=set.id:{set_id}&page={page}&pageSize={page_size}"
-        
-        response = None
-        max_attempts = 25
-        backoff = 1.0
+    with ThreadPoolExecutor(WORKERS) as pool:
+        details = list(pool.map(detail, summaries))
 
-        for attempt in range(1, max_attempts + 1):
-            try:
-                res = session.get(url, timeout=15)
-                
-                if res.status_code == 200:
-                    print(f"[{set_id}] Page {page} loaded.")
-                    response = res
-                    break
-                elif res.status_code in [429, 500, 502, 503, 504]:
-                    print(f"[{set_id}] Server busy ({res.status_code}) on page {page}. Retrying in {backoff}s (Attempt {attempt}/{max_attempts})...")
-                    time.sleep(backoff)
-                    backoff += 1.5
-                else:
-                    print(f"[{set_id}] Permanent HTTP Error {res.status_code} on page {page}")
-                    break
-            except requests.exceptions.RequestException as e:
-                print(f"[{set_id}] Network hiccup ({type(e).__name__}) on page {page}. Retrying in {backoff}s...")
-                time.sleep(backoff)
-                backoff += 1.5
-
-        if not response or response.status_code != 200:
-            print(f"Aborting {set_id} at page {page}: Failed after {max_attempts} attempts.")
-            return
-
-        data = response.json().get("data", [])
-        if not data:
-            break
-
-        cards.extend(data)
-        page += 1
-        time.sleep(0.6)
-
-    cleaned_cards = []
-    price_map = {}
-
-    for card in cards:
-        card_num = card.get("number", "")
-        
-        images = card.get("images", {})
-        small_img = images.get("small", "")
-        large_img = images.get("large", "")
-
-        tcg = card.get("tcgplayer", {}).get("prices", {})
-        available_variants = []
-        card_prices = {}
-
-        # Scan for existing variants and their respective market prices
-        for variant in ["normal", "holofoil", "reverseHolofoil", "1stEditionHolofoil"]:
-            if variant in tcg:
-                available_variants.append(variant)
-                market_val = tcg[variant].get("market")
-                if market_val is not None:
-                    card_prices[variant] = market_val
-
-        cleaned_cards.append({
-            "id": card.get("id"),
-            "name": card.get("name"),
-            "number": card_num,
-            "images": {
-                "small": small_img,
-                "large": large_img
-            },
-            "availableVariants": available_variants
+    manifest = []
+    raw_sets = {}
+    for summary, d in zip(summaries, details):
+        if not d:
+            print(f"Warning: no details for set {summary['id']}, skipping")
+            continue
+        if (d.get("serie") or {}).get("id") in EXCLUDED_SERIES:
+            continue
+        if not d.get("cards"):
+            # TCGdex lists some sets (e.g. jumbo, wp) without any card data
+            print(f"Skipping {d['id']}: TCGdex has no cards for it")
+            continue
+        counts = d.get("cardCount") or {}
+        manifest.append({
+            "id": d["id"],
+            "name": d.get("name", d["id"]),
+            "printedTotal": counts.get("official", 0) or 0,
+            "total": counts.get("total", 0) or 0,
+            "releaseDate": (d.get("releaseDate") or "").replace("-", "/"),
         })
+        raw_sets[d["id"]] = d
+    manifest.sort(key=lambda s: (s["releaseDate"], s["id"]))
+    print(f"Found {len(manifest)} sets.")
+    return manifest, raw_sets
 
-        if card_prices:
-            price_map[card_num] = card_prices
 
-    # Write output files
-    with open(f"{OUTPUT_DIR}/sets/{set_id}.json", "w", encoding="utf-8") as f:
-        json.dump(cleaned_cards, f, separators=(",", ":"))
+# ---------- cards / prices ----------
 
-    with open(f"{OUTPUT_DIR}/prices/{set_id}_prices.json", "w", encoding="utf-8") as f:
-        json.dump(price_map, f, separators=(",", ":"))
+def image_urls(base):
+    if not base:
+        return {"small": "", "large": ""}
+    return {"small": f"{base}/low.png", "large": f"{base}/high.png"}
 
-    # Record sync time in UTC and write to disk
+
+def build_set(set_id, raw_set):
+    """Fetches every card in a set; returns (cards, price_map)."""
+    stubs = raw_set.get("cards") or []
+    with ThreadPoolExecutor(WORKERS) as pool:
+        details = list(pool.map(lambda c: get_json(f"{BASE_URL}/cards/{c['id']}"), stubs))
+
+    cards, price_map, missing = [], {}, 0
+    for stub, d in zip(stubs, details):
+        d = d or {}
+        if not d:
+            missing += 1
+        number = d.get("localId") or stub.get("localId", "")
+
+        prices = {}
+        tcg = (d.get("pricing") or {}).get("tcgplayer") or {}
+        for raw_key, value in tcg.items():
+            key = price_key(raw_key)
+            if key and isinstance(value, dict) and value.get("marketPrice") is not None:
+                prices[key] = value["marketPrice"]
+
+        flags = d.get("variants") or {}
+        variants = {VARIANT_KEYS[k] for k, v in flags.items() if v and k in VARIANT_KEYS}
+        variants |= set(prices)  # trust priced variants even if flags are missing
+        if not variants:
+            variants = {"normal"}
+
+        cards.append({
+            "id": stub["id"],
+            "name": d.get("name") or stub.get("name", ""),
+            "number": number,
+            "images": image_urls(d.get("image") or stub.get("image")),
+            "availableVariants": [v for v in VARIANT_ORDER if v in variants],
+        })
+        if prices:
+            price_map[number] = prices
+
+    if missing:
+        print(f"  {set_id}: {missing} card(s) had no detail response (kept with defaults)")
+    return cards, price_map
+
+
+def sync_set(set_id, raw_set, tracker):
+    cards, price_map = build_set(set_id, raw_set)
+    if not cards:
+        print(f"  {set_id}: no cards, skipping write")
+        return False
+    write_json(f"{SETS_DIR}/{set_id}.json", cards)
+    write_json(f"{PRICES_DIR}/{set_id}_prices.json", price_map)
     tracker[set_id] = datetime.now(timezone.utc).isoformat()
-    save_sync_tracker(tracker)
+    write_json(TRACKER_FILE, tracker, pretty=True)
+    print(f"  {set_id}: {len(cards)} cards, {len(price_map)} priced")
+    return True
 
-    print(f"Saved {len(cleaned_cards)} cards and {len(price_map)} variant prices for {set_id}.")
 
-# 4. Main Execution
+# ---------- derived files ----------
+
+def write_search_index(manifest):
+    index = []
+    for s in manifest:
+        for c in load_json(f"{SETS_DIR}/{s['id']}.json", []):
+            index.append({"i": c["id"], "n": c["name"], "u": c["number"], "s": s["id"], "m": c["images"]["small"]})
+    write_json(INDEX_FILE, index)
+    print(f"Search index: {len(index)} cards.")
+
+
+def _norm_id(set_id):
+    s = set_id.lower().replace("pt", ".")
+    return re.sub(r"(?<=[a-z])0+(?=\d)", "", s)
+
+
+def _norm_name(name):
+    return re.sub(r"[^a-z0-9]", "", name.lower().replace("set", ""))
+
+
+def build_id_migration(old_manifest, new_manifest):
+    """Maps pokemontcg.io set ids to TCGdex ids. Only run while the old manifest exists."""
+    by_norm_id = {_norm_id(s["id"]): s["id"] for s in new_manifest}
+    by_name_total = {(_norm_name(s["name"]), s["total"]): s["id"] for s in new_manifest}
+    by_date_total = {}
+    for s in new_manifest:
+        by_date_total.setdefault((s["releaseDate"], s["printedTotal"]), []).append(s["id"])
+
+    mapping, unmatched = {}, []
+    for old in old_manifest:
+        oid = old["id"]
+        new_id = (
+            by_norm_id.get(_norm_id(oid))
+            or by_name_total.get((_norm_name(old["name"]), old["total"]))
+        )
+        if not new_id:
+            candidates = by_date_total.get((old.get("releaseDate", ""), old.get("printedTotal")), [])
+            new_id = candidates[0] if len(candidates) == 1 else None
+        if new_id:
+            mapping[oid] = new_id
+        else:
+            unmatched.append(f"{oid} ({old['name']})")
+    print(f"id_migration: {len(mapping)} mapped, {len(unmatched)} unmatched")
+    if unmatched:
+        print("  Unmatched: " + ", ".join(unmatched))
+    return mapping
+
+
+def remove_stale_files(manifest):
+    keep = {s["id"] for s in manifest}
+    removed = 0
+    for folder, suffix in ((SETS_DIR, ".json"), (PRICES_DIR, "_prices.json")):
+        for name in os.listdir(folder):
+            if name.endswith(suffix) and name[: -len(suffix)] not in keep:
+                os.remove(os.path.join(folder, name))
+                removed += 1
+    if removed:
+        print(f"Removed {removed} file(s) for sets no longer in the manifest.")
+
+
+def prepare():
+    os.makedirs(SETS_DIR, exist_ok=True)
+    os.makedirs(PRICES_DIR, exist_ok=True)
+    manifest, raw_sets = fetch_set_details()
+
+    # One-time: map old pokemontcg ids before the old manifest is overwritten
+    if os.path.exists(LEGACY_TRACKER_FILE):
+        if not os.path.exists(MIGRATION_FILE):
+            old_manifest = load_json(MANIFEST_FILE, [])
+            if old_manifest:
+                write_json(MIGRATION_FILE, build_id_migration(old_manifest, manifest), pretty=True)
+        # Old data shares some ids with TCGdex (e.g. base1) but has the old format,
+        # so nothing from the legacy tracker may count as fresh.
+        os.remove(LEGACY_TRACKER_FILE)
+
+    write_json(MANIFEST_FILE, manifest, pretty=True)
+    tracker = load_json(TRACKER_FILE, {})
+    tracker = {k: v for k, v in tracker.items() if k in raw_sets}
+    return manifest, raw_sets, tracker
+
+
+def run(set_ids, raw_sets, tracker, manifest, max_age_hours):
+    failures = []
+    for set_id in set_ids:
+        if max_age_hours and is_fresh(set_id, tracker, max_age_hours):
+            continue
+        print(f"Syncing {set_id}...")
+        try:
+            if not sync_set(set_id, raw_sets[set_id], tracker):
+                failures.append(set_id)
+        except Exception as e:  # one bad set must not kill the whole run
+            print(f"  {set_id} failed: {type(e).__name__}: {e}")
+            failures.append(set_id)
+    remove_stale_files(manifest)
+    write_search_index(manifest)
+    print(f"Done. {len(failures)} set(s) failed: {failures}" if failures else "Done.")
+    return failures
+
+
 if __name__ == "__main__":
-    force_sync = "--force" in sys.argv
-    sync_tracker = load_sync_tracker()
-
-    all_set_ids = fetch_all_sets()
-    print(f"Discovered {len(all_set_ids)} total sets to download.")
-
-    for s_id in all_set_ids:
-        fetch_set_data(s_id, sync_tracker, force=force_sync)
-        time.sleep(1)
+    force = "--force" in sys.argv
+    manifest, raw_sets, tracker = prepare()
+    failures = run([s["id"] for s in manifest], raw_sets, tracker, manifest,
+                   None if force else FULL_SYNC_MAX_AGE_HOURS)
+    # Fail the job only if most sets failed (a real outage), not for a few flaky ones
+    sys.exit(1 if len(failures) > len(manifest) // 2 else 0)
