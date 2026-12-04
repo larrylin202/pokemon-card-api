@@ -31,6 +31,8 @@ TRACKER_FILE = f"{OUTPUT_DIR}/sync_tracker_tcgdex.json"
 LEGACY_TRACKER_FILE = f"{OUTPUT_DIR}/sync_tracker.json"  # pokemontcg.io era
 INDEX_FILE = f"{OUTPUT_DIR}/search_index.json"
 MIGRATION_FILE = f"{OUTPUT_DIR}/id_migration.json"
+# Old pokemontcg.io image URLs for cards TCGdex has no image for (built by tools/build_legacy_images.py)
+LEGACY_IMAGES_FILE = "legacy_images.json"
 
 # Pokémon TCG Pocket is a digital-only game; this API covers physical cards.
 EXCLUDED_SERIES = {"tcgp"}
@@ -221,6 +223,30 @@ def sync_set(set_id, raw_set, tracker):
 
 # ---------- derived files ----------
 
+def apply_legacy_images(manifest):
+    """Fills cards that have no TCGdex image with the old pokemontcg.io image, where one exists."""
+    legacy = load_json(LEGACY_IMAGES_FILE, {})
+    if not legacy:
+        return
+    filled = 0
+    for s in manifest:
+        path = f"{SETS_DIR}/{s['id']}.json"
+        cards = load_json(path, None)
+        if not cards:
+            continue
+        changed = False
+        for c in cards:
+            urls = legacy.get(c["id"])
+            if urls and not c["images"]["small"]:
+                c["images"] = {"small": urls[0], "large": urls[1]}
+                changed = True
+                filled += 1
+        if changed:
+            write_json(path, cards)
+    if filled:
+        print(f"Filled {filled} missing image(s) from legacy pokemontcg.io URLs.")
+
+
 def write_search_index(manifest):
     index = []
     for s in manifest:
@@ -313,6 +339,7 @@ def run(set_ids, raw_sets, tracker, manifest, max_age_hours):
             print(f"  {set_id} failed: {type(e).__name__}: {e}")
             failures.append(set_id)
     remove_stale_files(manifest)
+    apply_legacy_images(manifest)
     write_search_index(manifest)
     print(f"Done. {len(failures)} set(s) failed: {failures}" if failures else "Done.")
     return failures
