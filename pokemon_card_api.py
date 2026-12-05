@@ -2,7 +2,8 @@
 
 Output files keep the shape the iOS app already decodes:
   sets_manifest.json        [{id, name, printedTotal, total, releaseDate "YYYY/MM/DD"}]
-  sets/{setId}.json         [{id, name, number, images{small, large}, availableVariants}]
+  sets/{setId}.json         [{id, name, number, images{small, large}, availableVariants,
+                              variantDetails?: [{type, subtype?, size?, stamp?, foil?}]}]
   prices/{setId}_prices.json {number: {variantKey: marketPriceUSD}}
   search_index.json         [{i: cardId, n: name, u: number, s: setId, m: smallImage}]
   id_migration.json         {oldPokemontcgSetId: tcgdexSetId}  (built once)
@@ -33,6 +34,10 @@ INDEX_FILE = f"{OUTPUT_DIR}/search_index.json"
 MIGRATION_FILE = f"{OUTPUT_DIR}/id_migration.json"
 # Old pokemontcg.io image URLs for cards TCGdex has no image for (built by tools/build_legacy_images.py)
 LEGACY_IMAGES_FILE = "legacy_images.json"
+
+# Bump when the set file format changes, so every set is rebuilt on the next run.
+# 2: cards carry variantDetails
+SCHEMA_VERSION = 2
 
 # Pokémon TCG Pocket is a digital-only game; this API covers physical cards.
 EXCLUDED_SERIES = {"tcgp"}
@@ -112,7 +117,10 @@ def is_fresh(set_id, tracker, max_age_hours):
     if not (os.path.exists(f"{SETS_DIR}/{set_id}.json") and os.path.exists(f"{PRICES_DIR}/{set_id}_prices.json")):
         return False
     try:
-        last = datetime.fromisoformat(tracker[set_id])
+        entry = tracker[set_id]
+        if not isinstance(entry, dict) or entry.get("schema") != SCHEMA_VERSION:
+            return False  # built by an older version of this script
+        last = datetime.fromisoformat(entry["at"])
         return (datetime.now(timezone.utc) - last).total_seconds() < max_age_hours * 3600
     except Exception:
         return False
@@ -161,6 +169,28 @@ def fetch_set_details():
 
 # ---------- cards / prices ----------
 
+def variant_details(raw):
+    """Compact copy of TCGdex `variants_detailed`: every printing (stamps, foils, jumbos...)."""
+    out = []
+    for v in raw or []:
+        if not isinstance(v, dict) or v.get("type") not in ("normal", "reverse", "holo"):
+            continue
+        item = {"type": v["type"]}
+        if v.get("subtype"):
+            item["subtype"] = v["subtype"]
+        if v.get("size") and v["size"] != "standard":
+            item["size"] = v["size"]
+        stamps = v.get("stamp")
+        if isinstance(stamps, str):
+            stamps = [stamps]
+        if stamps:
+            item["stamp"] = [str(x) for x in stamps]
+        if v.get("foil"):
+            item["foil"] = v["foil"]
+        if item not in out:
+            out.append(item)
+    return out
+
 def image_urls(base):
     if not base:
         return {"small": "", "large": ""}
@@ -193,13 +223,17 @@ def build_set(set_id, raw_set):
         if not variants:
             variants = {"normal"}
 
-        cards.append({
+        card = {
             "id": stub["id"],
             "name": d.get("name") or stub.get("name", ""),
             "number": number,
             "images": image_urls(d.get("image") or stub.get("image")),
             "availableVariants": [v for v in VARIANT_ORDER if v in variants],
-        })
+        }
+        details = variant_details(d.get("variants_detailed"))
+        if details:
+            card["variantDetails"] = details
+        cards.append(card)
         if prices:
             price_map[number] = prices
 
@@ -215,7 +249,7 @@ def sync_set(set_id, raw_set, tracker):
         return False
     write_json(f"{SETS_DIR}/{set_id}.json", cards)
     write_json(f"{PRICES_DIR}/{set_id}_prices.json", price_map)
-    tracker[set_id] = datetime.now(timezone.utc).isoformat()
+    tracker[set_id] = {"at": datetime.now(timezone.utc).isoformat(), "schema": SCHEMA_VERSION}
     write_json(TRACKER_FILE, tracker, pretty=True)
     print(f"  {set_id}: {len(cards)} cards, {len(price_map)} priced")
     return True
